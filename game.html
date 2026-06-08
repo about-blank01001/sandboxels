@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Falling Sand Game - Full Version</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #1a1a1a;
+            color: #fff;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        #container {
+            display: flex;
+            height: 100vh;
+        }
+
+        #gameArea {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #0a0a0a;
+        }
+
+        canvas {
+            border: 3px solid #444;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+
+        #sidebar {
+            width: 300px;
+            background-color: #222;
+            border-left: 1px solid #444;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-section {
+            border-bottom: 1px solid #444;
+            padding: 10px;
+        }
+
+        .sidebar-section-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #00ff00;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .category-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+
+        button {
+            background-color: #333;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 8px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background-color: #444;
+            border-color: #00ff00;
+        }
+
+        button.active {
+            background-color: #00ff00;
+            color: #000;
+            border-color: #00ff00;
+        }
+
+        #elementGrid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            overflow-y: auto;
+            flex: 1;
+            padding: 10px;
+        }
+
+        .element-button {
+            width: 100%;
+            height: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .element-button-preview {
+            width: 20px;
+            height: 20px;
+            border: 1px solid #555;
+            margin-bottom: 2px;
+        }
+
+        #stats {
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        #stats div {
+            margin: 2px 0;
+        }
+
+        .stat-label {
+            color: #00ff00;
+        }
+
+        .stat-value {
+            color: #fff;
+        }
+
+        #toolsSection {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+
+        #controls {
+            padding: 10px;
+            background-color: #1a1a1a;
+            border-top: 1px solid #444;
+        }
+
+        #brushSize {
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .scrollable {
+            overflow-y: auto;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="gameArea">
+            <canvas id="gameCanvas"></canvas>
+        </div>
+        <div id="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Categories</div>
+                <div class="category-buttons" id="categories"></div>
+            </div>
+
+            <div class="sidebar-section scrollable" style="flex: 1;">
+                <div class="sidebar-section-title">Elements</div>
+                <div id="elementGrid"></div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Tools</div>
+                <div id="toolsSection"></div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Brush</div>
+                <label>Size: <span id="brushSizeValue">5</span>px</label>
+                <input type="range" id="brushSize" min="1" max="50" value="5">
+                <label style="margin-top: 5px; display: block;">
+                    <input type="checkbox" id="continuousMode" checked> Continuous
+                </label>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Statistics</div>
+                <div id="stats"></div>
+            </div>
+
+            <div class="sidebar-section">
+                <button style="width: 100%;" onclick="gameEngine.clear()">Clear Canvas</button>
+                <button style="width: 100%; margin-top: 5px;" onclick="gameEngine.saveSim()">Save Sim</button>
+                <button style="width: 100%; margin-top: 5px;" onclick="gameEngine.loadSim()">Load Sim</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="engine.js"></script>
+    <script src="elements.js"></script>
+    <script src="ui.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
