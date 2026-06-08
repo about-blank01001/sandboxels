@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Falling Sand Game - Full Version</title>
+    <title>Sandboxels - Falling Sand Simulator</title>
     <style>
         * {
             margin: 0;
@@ -31,22 +31,29 @@
             align-items: center;
             justify-content: center;
             background-color: #0a0a0a;
+            position: relative;
+        }
+
+        #gameContainer {
+            position: relative;
+            border: 3px solid #444;
         }
 
         canvas {
-            border: 3px solid #444;
+            display: block;
             image-rendering: pixelated;
             image-rendering: -moz-crisp-edges;
             image-rendering: crisp-edges;
         }
 
         #sidebar {
-            width: 300px;
+            width: 320px;
             background-color: #222;
             border-left: 1px solid #444;
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            max-height: 100vh;
         }
 
         .sidebar-section {
@@ -58,7 +65,7 @@
             font-weight: bold;
             margin-bottom: 8px;
             color: #00ff00;
-            font-size: 12px;
+            font-size: 11px;
             text-transform: uppercase;
         }
 
@@ -77,7 +84,7 @@
             border: 1px solid #555;
             padding: 8px;
             cursor: pointer;
-            font-size: 11px;
+            font-size: 10px;
             transition: all 0.2s;
         }
 
@@ -108,10 +115,19 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            font-size: 10px;
+            font-size: 9px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            position: relative;
+        }
+
+        .element-button.hidden::after {
+            content: '🔒';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            font-size: 8px;
         }
 
         .element-button-preview {
@@ -121,9 +137,16 @@
             margin-bottom: 2px;
         }
 
+        .hidden-indicator {
+            font-size: 8px;
+            color: #888;
+            margin-top: 2px;
+        }
+
         #stats {
-            font-size: 12px;
-            line-height: 1.5;
+            font-size: 11px;
+            line-height: 1.6;
+            background-color: #1a1a1a;
         }
 
         #stats div {
@@ -142,24 +165,47 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 5px;
+            margin-bottom: 10px;
         }
 
-        #controls {
-            padding: 10px;
-            background-color: #1a1a1a;
-            border-top: 1px solid #444;
+        .section-label {
+            font-size: 10px;
+            color: #888;
+            margin: 5px 0;
+            text-transform: uppercase;
         }
 
-        #brushSize {
+        .brush-control {
+            margin: 8px 0;
+        }
+
+        input[type="range"] {
             width: 100%;
-            margin-top: 5px;
+        }
+
+        input[type="color"] {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #555;
+            cursor: pointer;
+        }
+
+        .checkbox-control {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin: 5px 0;
+            font-size: 10px;
+        }
+
+        .checkbox-control input {
+            cursor: pointer;
         }
 
         .scrollable {
             overflow-y: auto;
         }
 
-        /* Scrollbar styling */
         ::-webkit-scrollbar {
             width: 8px;
         }
@@ -176,12 +222,96 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #555;
         }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: #222;
+            border: 2px solid #00ff00;
+            padding: 20px;
+            border-radius: 5px;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 15px;
+            color: #00ff00;
+        }
+
+        .bg-option {
+            display: inline-block;
+            width: 60px;
+            height: 60px;
+            margin: 5px;
+            border: 2px solid #555;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .bg-option:hover {
+            border-color: #00ff00;
+        }
+
+        .bg-option.selected {
+            border-color: #00ff00;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        .topbar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            font-size: 12px;
+        }
+
+        .topbar button {
+            padding: 5px 10px;
+            font-size: 10px;
+            margin-left: 5px;
+        }
     </style>
 </head>
 <body>
     <div id="container">
         <div id="gameArea">
-            <canvas id="gameCanvas"></canvas>
+            <div id="gameContainer">
+                <div class="topbar">
+                    <div>
+                        <span id="gameTitle" style="color: #00ff00; font-weight: bold;">Sandboxels</span>
+                        <span id="simSpeed" style="margin-left: 20px;">Speed: <span id="speedValue">1x</span></span>
+                    </div>
+                    <div>
+                        <button onclick="uiManager.openBackgroundModal()">🎨 Backgrounds</button>
+                        <button onclick="gameEngine.togglePause()">⏸ Pause</button>
+                        <button onclick="gameEngine.clear()">🗑 Clear</button>
+                    </div>
+                </div>
+                <canvas id="gameCanvas"></canvas>
+            </div>
         </div>
         <div id="sidebar">
             <div class="sidebar-section">
@@ -200,12 +330,21 @@
             </div>
 
             <div class="sidebar-section">
-                <div class="sidebar-section-title">Brush</div>
-                <label>Size: <span id="brushSizeValue">5</span>px</label>
-                <input type="range" id="brushSize" min="1" max="50" value="5">
-                <label style="margin-top: 5px; display: block;">
-                    <input type="checkbox" id="continuousMode" checked> Continuous
-                </label>
+                <div class="section-label">Brush Size</div>
+                <div class="brush-control">
+                    <input type="range" id="brushSize" min="1" max="100" value="5">
+                    <span id="brushSizeValue" style="font-size: 11px;">5px</span>
+                </div>
+
+                <div class="section-label">Simulation Speed</div>
+                <div class="brush-control">
+                    <input type="range" id="simSpeedSlider" min="0.5" max="5" step="0.5" value="1">
+                </div>
+
+                <div class="checkbox-control">
+                    <input type="checkbox" id="continuousMode" checked>
+                    <label for="continuousMode">Continuous Mode</label>
+                </div>
             </div>
 
             <div class="sidebar-section">
@@ -214,16 +353,24 @@
             </div>
 
             <div class="sidebar-section">
-                <button style="width: 100%;" onclick="gameEngine.clear()">Clear Canvas</button>
-                <button style="width: 100%; margin-top: 5px;" onclick="gameEngine.saveSim()">Save Sim</button>
-                <button style="width: 100%; margin-top: 5px;" onclick="gameEngine.loadSim()">Load Sim</button>
+                <button style="width: 100%; margin-bottom: 5px;" onclick="gameEngine.saveSim()">💾 Save</button>
+                <button style="width: 100%;" onclick="gameEngine.loadSim()">📂 Load</button>
             </div>
         </div>
     </div>
 
-    <script src="engine.js"></script>
-    <script src="elements.js"></script>
-    <script src="ui.js"></script>
-    <script src="main.js"></script>
+    <!-- Background Selection Modal -->
+    <div id="backgroundModal" class="modal">
+        <div class="modal-content">
+            <h2>Select Background</h2>
+            <div id="backgroundOptions" style="text-align: center;"></div>
+            <button style="width: 100%; margin-top: 15px;" onclick="uiManager.closeBackgroundModal()">Close</button>
+        </div>
+    </div>
+
+    <script src="elements-full.js"></script>
+    <script src="engine-full.js"></script>
+    <script src="ui-full.js"></script>
+    <script src="main-full.js"></script>
 </body>
 </html>
